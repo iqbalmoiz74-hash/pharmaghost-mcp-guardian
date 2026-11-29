@@ -1,0 +1,17 @@
+{
+  "name": "pharmaghost",
+  "version": "1.0.0",
+  "private": true,
+  "description": "PharmaGhost: Autonomous AI Counterfeit Medicine & Cloned-Batch Hunter with Custom MCP Server",
+  "workspaces": ["mcp-server", "backend", "frontend"],
+  "scripts": {
+    "dev": "concurrently -k -n API,WEB -c cyan,green \"npm run dev -w backend\" \"npm run dev -w frontend\"",
+    "build": "npm run build -w frontend",
+    "start": "npm run start -w backend",
+    "mcp": "npm run start -w mcp-server"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0"
+  },
+  "engines": { "node": ">=20" }
+}

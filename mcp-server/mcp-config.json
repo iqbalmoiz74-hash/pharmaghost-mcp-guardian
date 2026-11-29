@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "pharmaghost": {
+      "command": "node",
+      "args": ["mcp-server/src/server.js"],
+      "env": { "PHARMAGHOST_SECRET": "pharmaghost-demo-secret" },
+      "disabled": false,
+      "autoApprove": ["verify_batch_cryptography", "detect_clone_anomalies"]
+    }
+  }
+}
