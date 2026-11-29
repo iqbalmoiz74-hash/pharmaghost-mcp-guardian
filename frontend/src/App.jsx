@@ -6,6 +6,8 @@ import Terminal from './components/Terminal.jsx';
 import Dossier from './components/Dossier.jsx';
 import RecallCard from './components/RecallCard.jsx';
 import AuditTable from './components/AuditTable.jsx';
+import KpiCards from './components/KpiCards.jsx';
+import Footer from './components/Footer.jsx';
 import SpecsModal from './components/SpecsModal.jsx';
 import { useBackend } from './useBackend.js';
 
@@ -21,6 +23,7 @@ export default function App() {
           Cannot reach the PharmaGhost API on port 3001. Reconnecting...
         </div>
       )}
+      <KpiCards state={state} history={history} logs={logs} />
       <main className="mx-auto mt-4 grid max-w-[1500px] gap-4 lg:grid-cols-3">
         <div className="space-y-4 lg:col-span-2">
           <SupplyGraph state={state} scans={scans} />
@@ -35,6 +38,7 @@ export default function App() {
       <div className="mx-auto mt-4 max-w-[1500px]">
         <AuditTable history={history} />
       </div>
+      <Footer />
       {specs && <SpecsModal onClose={() => setSpecs(false)} />}
     </div>
   );

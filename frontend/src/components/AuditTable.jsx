@@ -62,7 +62,7 @@ export default function AuditTable({ history }) {
 
       <div className="scroll-thin max-h-96 overflow-auto rounded-xl border border-white/10">
         <table className="w-full min-w-[640px] text-left text-sm">
-          <thead className="sticky top-0 bg-[#0a1020] text-[11px] uppercase tracking-widest text-slate-400">
+          <thead className="sticky top-0 bg-[#070d1c] text-[11px] uppercase tracking-widest text-slate-400">
             <tr>
               <th className="px-4 py-2.5 font-semibold">Batch ID</th>
               <th className="px-4 py-2.5 font-semibold">Medicine</th>
