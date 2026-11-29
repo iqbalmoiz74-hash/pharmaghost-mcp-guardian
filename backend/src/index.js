@@ -50,7 +50,7 @@ app.get('/api/events', (req, res) => {
   res.set({ 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache', Connection: 'keep-alive', 'X-Accel-Buffering': 'no' });
   res.flushHeaders();
   const send = (type, data) => res.write(`event: ${type}\ndata: ${JSON.stringify(data)}\n\n`);
-  send('init', { state: store.snapshot(), logs: store.logs() });
+  send('init', { state: store.snapshot(), logs: store.logs(), history: store.history() });
   const unsub = store.subscribe(({ type, data }) => send(type, data));
   const ping = setInterval(() => res.write(': ping\n\n'), 15000);
   req.on('close', () => { clearInterval(ping); unsub(); });

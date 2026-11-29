@@ -5,11 +5,12 @@ import AttackPanel from './components/AttackPanel.jsx';
 import Terminal from './components/Terminal.jsx';
 import Dossier from './components/Dossier.jsx';
 import RecallCard from './components/RecallCard.jsx';
+import AuditTable from './components/AuditTable.jsx';
 import SpecsModal from './components/SpecsModal.jsx';
 import { useBackend } from './useBackend.js';
 
 export default function App() {
-  const { state, logs, scans, online, error, pending, attack, recall } = useBackend();
+  const { state, logs, history, scans, online, error, pending, attack, recall } = useBackend();
   const [specs, setSpecs] = useState(false);
 
   return (
@@ -31,6 +32,9 @@ export default function App() {
           <Dossier state={state} pending={pending} onRecall={recall} />
         </div>
       </main>
+      <div className="mx-auto mt-4 max-w-[1500px]">
+        <AuditTable history={history} />
+      </div>
       {specs && <SpecsModal onClose={() => setSpecs(false)} />}
     </div>
   );

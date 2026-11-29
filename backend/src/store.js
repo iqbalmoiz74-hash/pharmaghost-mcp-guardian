@@ -39,6 +39,8 @@ function summarize(v, depth = 0) {
 export function createStore({ mcp, briefer, delay = sleep, getConfig = () => ({}) }) {
   const listeners = new Set();
   const logs = [];
+  const history = []; // audit trail of recent scans (newest last)
+  let historySeq = 0;
   const recent = []; // recent legitimate scans, used as background noise for detection
   let logSeq = 0;
   let scanSeq = 0;
@@ -81,6 +83,17 @@ export function createStore({ mcp, briefer, delay = sleep, getConfig = () => ({}
     logs.push(entry);
     if (logs.length > 300) logs.shift();
     emit('log', entry);
+  }
+
+  /** Record a scan in the audit history. status: verified | cloned | flagged */
+  function record(scan, product, status) {
+    const entry = {
+      id: ++historySeq, batchId: scan.batchId, product, city: scan.city,
+      serial: scan.serial, ts: scan.ts, status,
+    };
+    history.push(entry);
+    if (history.length > 200) history.shift();
+    emit('history', entry);
   }
 
   function emitScan(scan, path, status) {
@@ -146,6 +159,7 @@ export function createStore({ mcp, briefer, delay = sleep, getConfig = () => ({}
         const st = typeof sc.scanStatus === 'function' ? sc.scanStatus(s) : sc.scanStatus;
         log('scan', `SCAN ${s.serial} ${s.batchId} @ ${s.city} via ${s.distributorId}${typeof s.tempC === 'number' ? ` ${s.tempC}C` : ''}`);
         emitScan(s, sc.pathOf(s), st);
+        record(s, incident.product, st === 'verified' ? 'verified' : incident.type === 'clone' ? 'cloned' : 'flagged');
         await delay(350);
       }
 
@@ -197,6 +211,7 @@ export function createStore({ mcp, briefer, delay = sleep, getConfig = () => ({}
   return {
     snapshot,
     logs: () => logs.slice(),
+    history: () => history.slice(),
     subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },
     log,
     pushState,
@@ -212,6 +227,7 @@ export function createStore({ mcp, briefer, delay = sleep, getConfig = () => ({}
       scansTotal += 1;
       log('scan', `SCAN ${serial} ${batchId} @ ${scan.city} via ${path[1]} OK`);
       emitScan(scan, path, 'verified');
+      record(scan, PRODUCTS[batchId.split('-')[1]], 'verified');
       emit('counter', { scansTotal });
     },
 
