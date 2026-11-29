@@ -3,14 +3,14 @@ export default {
   content: ['./index.html', './src/**/*.{js,jsx}'],
   theme: {
     extend: {
-      colors: { void: '#060A12', neon: { cyan: '#22d3ee', emerald: '#34d399', crimson: '#ff2e4d' } },
+      colors: { void: '#040811', neon: { cyan: '#38BDF8', emerald: '#10B981', crimson: '#F43F5E' } },
       fontFamily: {
         mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Consolas', 'monospace'],
       },
       boxShadow: {
-        cyan: '0 0 24px -4px rgba(34,211,238,.45)',
-        emerald: '0 0 24px -4px rgba(52,211,153,.45)',
-        crimson: '0 0 28px -4px rgba(255,46,77,.6)',
+        cyan: '0 0 24px -4px rgba(56,189,248,.45)',
+        emerald: '0 0 24px -4px rgba(16,185,129,.45)',
+        crimson: '0 0 28px -4px rgba(244,63,94,.6)',
       },
     },
   },

@@ -4,11 +4,15 @@ import SupplyGraph from './components/SupplyGraph.jsx';
 import AttackPanel from './components/AttackPanel.jsx';
 import Terminal from './components/Terminal.jsx';
 import Dossier from './components/Dossier.jsx';
+import RecallCard from './components/RecallCard.jsx';
+import AuditTable from './components/AuditTable.jsx';
+import KpiCards from './components/KpiCards.jsx';
+import Footer from './components/Footer.jsx';
 import SpecsModal from './components/SpecsModal.jsx';
 import { useBackend } from './useBackend.js';
 
 export default function App() {
-  const { state, logs, scans, online, error, pending, attack, recall } = useBackend();
+  const { state, logs, history, scans, online, error, pending, attack, recall } = useBackend();
   const [specs, setSpecs] = useState(false);
 
   return (
@@ -19,6 +23,7 @@ export default function App() {
           Cannot reach the PharmaGhost API on port 3001. Reconnecting...
         </div>
       )}
+      <KpiCards state={state} history={history} logs={logs} />
       <main className="mx-auto mt-4 grid max-w-[1500px] gap-4 lg:grid-cols-3">
         <div className="space-y-4 lg:col-span-2">
           <SupplyGraph state={state} scans={scans} />
@@ -26,9 +31,14 @@ export default function App() {
         </div>
         <div className="space-y-4">
           <AttackPanel state={state} pending={pending} error={error} onAttack={attack} />
+          <RecallCard incident={state?.incident} />
           <Dossier state={state} pending={pending} onRecall={recall} />
         </div>
       </main>
+      <div className="mx-auto mt-4 max-w-[1500px]">
+        <AuditTable history={history} />
+      </div>
+      <Footer />
       {specs && <SpecsModal onClose={() => setSpecs(false)} />}
     </div>
   );

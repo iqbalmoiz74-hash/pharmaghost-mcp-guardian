@@ -23,7 +23,7 @@ export default function SpecsModal({ onClose }) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm" onClick={onClose}>
       <div role="dialog" aria-modal="true" aria-label="Kiro specs and MCP architecture"
-        className="glass scroll-thin max-h-[88vh] w-full max-w-3xl overflow-y-auto bg-[#0a1020]/95 p-6" onClick={(e) => e.stopPropagation()}>
+        className="glass scroll-thin max-h-[88vh] w-full max-w-3xl overflow-y-auto bg-[#070d1c]/95 p-6" onClick={(e) => e.stopPropagation()}>
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-lg font-bold">Kiro Specs &amp; MCP Architecture</h2>
           <button onClick={onClose} aria-label="Close" className="rounded-lg p-1.5 text-slate-400 hover:bg-white/10 hover:text-white"><X size={18} /></button>

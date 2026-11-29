@@ -1,11 +1,11 @@
 import { Network } from 'lucide-react';
 
-const COLORS = { verified: '#34d399', rogue: '#ff2e4d' };
+const COLORS = { verified: '#10B981', rogue: '#F43F5E' };
 
 function NodeShape({ node, alert }) {
   const bad = !!alert;
-  const stroke = bad ? '#ff2e4d' : node.type === 'pharmacy' ? '#34d399' : '#22d3ee';
-  const fill = bad ? 'rgba(255,46,77,.18)' : 'rgba(6,10,18,.9)';
+  const stroke = bad ? '#F43F5E' : node.type === 'pharmacy' ? '#10B981' : '#38BDF8';
+  const fill = bad ? 'rgba(244,63,94,.18)' : 'rgba(6,10,18,.9)';
   const common = { stroke, strokeWidth: 2, fill, style: { filter: `drop-shadow(0 0 6px ${stroke})` } };
   const { x, y } = node;
   if (node.type === 'factory') return <rect x={x - 20} y={y - 20} width="40" height="40" rx="8" {...common} />;
@@ -49,12 +49,12 @@ export default function SupplyGraph({ state, scans }) {
 
         {edges.map(([a, b]) => (
           <line key={`${a}-${b}`} x1={pos[a].x} y1={pos[a].y} x2={pos[b].x} y2={pos[b].y}
-            stroke={rogueSet.has(`${a}-${b}`) ? '#ff2e4d' : 'rgba(34,211,238,.22)'} strokeWidth="1.5" />
+            stroke={rogueSet.has(`${a}-${b}`) ? '#F43F5E' : 'rgba(56,189,248,.22)'} strokeWidth="1.5" />
         ))}
 
         {state.rogueLinks.map(([a, b]) => (
           <line key={`r-${a}-${b}`} className="rogue-link" x1={pos[a].x} y1={pos[a].y} x2={pos[b].x} y2={pos[b].y}
-            stroke="#ff2e4d" strokeWidth="2" opacity="0.9" />
+            stroke="#F43F5E" strokeWidth="2" opacity="0.9" />
         ))}
 
         {nodes.map((n) => {
@@ -64,7 +64,7 @@ export default function SupplyGraph({ state, scans }) {
               {al && (
                 <>
                   {[0, 0.5].map((delay) => (
-                    <circle key={delay} cx={n.x} cy={n.y} r="22" fill="none" stroke="#ff2e4d" strokeWidth={al === 'rogue' ? 2.5 : 1.5}>
+                    <circle key={delay} cx={n.x} cy={n.y} r="22" fill="none" stroke="#F43F5E" strokeWidth={al === 'rogue' ? 2.5 : 1.5}>
                       <animate attributeName="r" values={al === 'rogue' ? '24;56' : '20;36'} dur="1.5s" begin={`${delay}s`} repeatCount="indefinite" />
                       <animate attributeName="opacity" values="0.9;0" dur="1.5s" begin={`${delay}s`} repeatCount="indefinite" />
                     </circle>
@@ -77,7 +77,7 @@ export default function SupplyGraph({ state, scans }) {
                 {n.type === 'pharmacy' ? n.city : n.label}
               </text>
               {al === 'rogue' && (
-                <text x={n.x} y={n.y - 32} textAnchor="middle" fontSize="10" fontWeight="700" fill="#ff2e4d">
+                <text x={n.x} y={n.y - 32} textAnchor="middle" fontSize="10" fontWeight="700" fill="#F43F5E">
                   ROGUE DISTRIBUTOR
                 </text>
               )}
