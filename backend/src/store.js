@@ -8,9 +8,18 @@ const rand = (arr) => arr[Math.floor(Math.random() * arr.length)];
 const shuffle = (arr) => [...arr].sort(() => Math.random() - 0.5);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-const PRODUCTS = ['Amoxicillin 500mg', 'Atorvastatin 20mg', 'Metformin 850mg', 'Azithromycin 250mg'];
+const PRODUCTS = { AMX: 'Amoxicillin 500mg', ATV: 'Atorvastatin 20mg', MET: 'Metformin 850mg', AZI: 'Azithromycin 250mg' };
 
 export const SCENARIOS = ['clone', 'spoilage', 'diversion'];
+
+/** Simulated exposure estimate: units of suspect stock per affected pharmacy city. */
+function estimateImpact(nodeIds) {
+  const cities = nodeIds
+    .filter((id) => byId[id].type === 'pharmacy')
+    .map((id) => ({ nodeId: id, city: byId[id].city, pharmacy: byId[id].label, units: (400 + Math.floor(Math.random() * 800)) }));
+  const rounded = cities.map((c) => ({ ...c, units: Math.round(c.units / 10) * 10 }));
+  return { simulated: true, cities: rounded, estimatedFakeUnits: rounded.reduce((a, c) => a + c.units, 0) };
+}
 
 /** Shrink payloads so the terminal stays readable. */
 function summarize(v, depth = 0) {
@@ -90,7 +99,7 @@ export function createStore({ mcp, briefer, delay = sleep, getConfig = () => ({}
 
   function buildScenario(type) {
     const now = Date.now();
-    const batchCode = rand(['AMX', 'ATV', 'MET', 'AZI']);
+    const batchCode = rand(Object.keys(PRODUCTS));
     const prefix = `PG-${batchCode}-${hex(2)}`;
     if (type === 'clone') {
       const batchId = prefix;
@@ -102,7 +111,7 @@ export function createStore({ mcp, briefer, delay = sleep, getConfig = () => ({}
         return s;
       });
       return {
-        batchId, product: rand(PRODUCTS), scans, authorizedRoutes: {},
+        batchId, product: PRODUCTS[batchCode], scans, authorizedRoutes: {},
         pathOf: (s) => ['F2', 'D3', s.nodeId], scanStatus: 'rogue',
       };
     }
@@ -110,7 +119,7 @@ export function createStore({ mcp, briefer, delay = sleep, getConfig = () => ({}
       const batchId = `PG-INS-${hex(2)}`;
       const temps = [5.1, 6.0, 9.4, 11.8, 13.2, 14.1];
       const scans = temps.map((t, i) =>
-        mkScan(batchId, `SN-${hex(4)}`, ['F2', 'D4', i % 2 ? 'P3' : 'P2'], now - (6 - i) * 40 * 60000, { tempC: t }),
+        mkScan(batchId, `SN-${hex(4)}`, ['F2', 'D4', i % 2 ? 'P1' : 'P3'], now - (6 - i) * 40 * 60000, { tempC: t }),
       );
       return {
         batchId, product: 'Insulin Glargine 100IU/mL', scans, authorizedRoutes: {},
@@ -120,7 +129,7 @@ export function createStore({ mcp, briefer, delay = sleep, getConfig = () => ({}
     const batchId = `PG-TRM-${hex(2)}`;
     const scans = [
       mkScan(batchId, `SN-${hex(4)}`, ['F1', 'D1', 'P1'], now - 6 * 60000),
-      ...['P3', 'P4', 'P3', 'P4'].map((p, i) => mkScan(batchId, `SN-${hex(4)}`, ['F1', 'D2', p], now - (5 - i) * 60000)),
+      ...['P5', 'P2', 'P5', 'P2'].map((p, i) => mkScan(batchId, `SN-${hex(4)}`, ['F1', 'D2', p], now - (5 - i) * 60000)),
     ];
     return {
       batchId, product: 'Tramadol 50mg', scans, authorizedRoutes: { [batchId]: ['D1'] },
@@ -162,8 +171,9 @@ export function createStore({ mcp, briefer, delay = sleep, getConfig = () => ({}
       const f = detection.findings[0];
       incident.findings = detection.findings;
       incident.severity = f.severity;
-      incident.rogueDistributor = f.rogueDistributorId ? { id: f.rogueDistributorId, label: byId[f.rogueDistributorId].label } : null;
+      incident.rogueDistributor = f.rogueDistributorId ? { id: f.rogueDistributorId, label: byId[f.rogueDistributorId].label, city: byId[f.rogueDistributorId].city } : null;
       incident.affectedNodeIds = [...new Set(detection.findings.flatMap((x) => x.affectedNodeIds))];
+      incident.impact = estimateImpact(incident.affectedNodeIds);
       incident.phase = 'ANALYZING';
       log('warn', `${f.type} confirmed (${f.severity}). ${f.detail}`);
       pushState();
@@ -194,7 +204,7 @@ export function createStore({ mcp, briefer, delay = sleep, getConfig = () => ({}
     /** Normal verified telemetry. */
     tick() {
       const path = rand(PATHS);
-      const batchId = `PG-${rand(['AMX', 'ATV', 'MET', 'AZI'])}-${hex(2)}`;
+      const batchId = `PG-${rand(Object.keys(PRODUCTS))}-${hex(2)}`;
       const serial = `SN-${hex(4)}`;
       const scan = mkScan(batchId, serial, path, Date.now());
       recent.push(scan);
@@ -218,7 +228,7 @@ export function createStore({ mcp, briefer, delay = sleep, getConfig = () => ({}
         detectedAt: new Date().toISOString(),
         phase: 'INVESTIGATING', severity: null,
         findings: [], affectedNodeIds: [], rogueDistributor: null,
-        crypto: null, briefing: null, quarantine: null,
+        crypto: null, briefing: null, quarantine: null, impact: null,
       };
       pushState();
       investigate(sc); // runs in the background; progress is streamed

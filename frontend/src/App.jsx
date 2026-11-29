@@ -4,6 +4,7 @@ import SupplyGraph from './components/SupplyGraph.jsx';
 import AttackPanel from './components/AttackPanel.jsx';
 import Terminal from './components/Terminal.jsx';
 import Dossier from './components/Dossier.jsx';
+import RecallCard from './components/RecallCard.jsx';
 import SpecsModal from './components/SpecsModal.jsx';
 import { useBackend } from './useBackend.js';
 
@@ -26,6 +27,7 @@ export default function App() {
         </div>
         <div className="space-y-4">
           <AttackPanel state={state} pending={pending} error={error} onAttack={attack} />
+          <RecallCard incident={state?.incident} />
           <Dossier state={state} pending={pending} onRecall={recall} />
         </div>
       </main>
